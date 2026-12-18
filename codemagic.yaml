@@ -1,0 +1,26 @@
+workflows:
+  ios-sentinelscan:
+    name: SentinelScan iOS IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      ios_signing:
+        distribution_type: ad_hoc
+        bundle_identifier: com.sentinelscan.ios
+      vars:
+        XCODE_PROJECT: "SentinelScan.xcodeproj"
+        XCODE_SCHEME: "SentinelScan"
+      xcode: latest
+    scripts:
+      - name: Show Xcode version
+        script: xcodebuild -version
+      - name: Set up code signing
+        script: xcode-project use-profiles
+      - name: Build IPA
+        script: |
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
